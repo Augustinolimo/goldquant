@@ -1,0 +1,39 @@
+# Research / paper use only. Code caps risk_per_trade at 0.01 whatever you write here.
+data:
+  provider: synthetic
+  csv_dir: sample_data
+  days: 1500
+  seed: 7
+instrument:
+  symbol: GLD
+  multiplier: 100
+  strike_step: 1.0
+  rate: 0.04
+  dte: 30
+costs:
+  commission_per_contract: 0.65
+  half_spread_per_leg: 0.03
+  slippage_per_leg: 0.01
+risk:
+  equity: 25000.0
+  risk_per_trade: 0.005
+  max_open_heat: 0.02
+  max_positions: 3
+  max_same_direction: 2
+  daily_loss_limit: 0.015
+  weekly_loss_limit: 0.03
+  max_drawdown_kill: 0.08
+  max_abs_vega_pct: 0.005
+  max_data_age_days: 4
+  vol_shock_z: 3.0
+  max_uncertainty: 0.6
+signal:
+  horizon: 5
+  min_edge: 0.05
+  iv_rank_high: 0.6
+  iv_rank_low: 0.3
+  profit_take: 0.5
+  stop_loss: 0.5
+  exit_dte: 7
+  min_ev_per_risk: 0.02
+  use_transformer: false

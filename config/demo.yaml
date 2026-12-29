@@ -1,0 +1,4 @@
+# DEMO ONLY. Turns off the value check so you can watch trades open and close on FAKE data.
+# Expect losses. Never use this with real money.
+risk: {equity: 100000}
+signal: {min_ev_per_risk: -1.0}
