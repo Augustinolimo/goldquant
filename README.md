@@ -48,6 +48,19 @@ Compares direction forecasts with the past share of up moves, and volatility for
 bias-corrected implied volatility, walk-forward on non-overlapping windows. "BEATS baseline"
 needs t >= 2. Re-running after many model changes will eventually pass by luck.
 
+## Rule-based strategies and bank positioning
+
+```
+python -m goldquant strategies --demo    # fake data, tests the code
+python -m scripts.fetch_long             # GLD, dollar, real yield, CFTC positioning
+python -m goldquant strategies           # real data
+```
+Long GLD or cash: trend, volatility-targeted trend, macro, crowding filter, bank-dealer
+positioning (experimental), and an ensemble, against buy-and-hold. Rules are fixed in advance.
+Results are research only and are not connected to the options paper trader.
+Optional: `real_data/central_banks.csv` with `published,tonnes` (monthly net purchases, dated
+when published, e.g. from the World Gold Council) adds a central-bank rule.
+
 ## Usage
 
 ```

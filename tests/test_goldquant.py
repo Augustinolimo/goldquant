@@ -181,3 +181,23 @@ def test_skill_check_uses_only_past_data(data):
     cols = ["p_up", "base_rate", "model_vol", "iv_vol"]
     pd.testing.assert_frame_equal(short[cols], full.loc[short.index, cols])
     assert "DIRECTION" in report(judge(full))
+
+
+def test_strategies_no_lookahead_and_cot_lag():
+    from goldquant.strategies import evaluate_strategies, report, signals
+    from scripts.fetch_long import combine, parse_cot
+    d = make_provider(replace(CFG.data, days=2000)).load().frame
+    weeks = d.index[d.index.dayofweek == 1]
+    rng = np.random.default_rng(0)
+    raw = pd.DataFrame({"report_date_as_yyyy_mm_dd": weeks.strftime("%Y-%m-%dT00:00:00.000"),
+                        "open_interest_all": 4e5})
+    for c in ("m_money_positions_long_all", "m_money_positions_short_all",
+              "swap_positions_long_all", "swap__positions_short_all"):
+        raw[c] = rng.uniform(1e4, 1e5, len(weeks))
+    cot = parse_cot(raw)
+    assert cot.index[0] == weeks[0] + pd.Timedelta(days=6)        # not before publication
+    x = combine(d.close, d.dxy, d.real_yield, cot, date(2027, 1, 1))
+    pd.testing.assert_frame_equal(signals(x.iloc[:1500]), signals(x).loc[:x.index[1499]])
+    res = evaluate_strategies(x)
+    assert {"buy_hold", "trend", "bank_dealers", "ensemble"} <= set(res.index)
+    assert res.alpha_t["buy_hold"] == 0 and "PASSED" in report(res, signals(x).iloc[-1])
