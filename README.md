@@ -61,6 +61,19 @@ Results are research only and are not connected to the options paper trader.
 Optional: `real_data/central_banks.csv` with `published,tonnes` (monthly net purchases, dated
 when published, e.g. from the World Gold Council) adds a central-bank rule.
 
+## Alpaca paper account (demo money only)
+
+Save `ALPACA_PAPER_KEY` and `ALPACA_PAPER_SECRET` as Codespaces secrets, never in files.
+
+```
+python -m goldquant broker-status                  # check the connection
+python -m scripts.fetch_long
+python -m goldquant broker-trade                   # preview only
+python -m goldquant broker-trade --confirm yes     # send to the PAPER account
+```
+Follows `trend_voltarget` with GLD shares, long only, at most 10% of paper equity. The
+address is fixed to Alpaca's paper server. This rule did **not** pass the significance test.
+
 ## Usage
 
 ```

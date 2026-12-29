@@ -201,3 +201,32 @@ def test_strategies_no_lookahead_and_cot_lag():
     res = evaluate_strategies(x)
     assert {"buy_hold", "trend", "bank_dealers", "ensemble"} <= set(res.index)
     assert res.alpha_t["buy_hold"] == 0 and "PASSED" in report(res, signals(x).iloc[-1])
+
+
+def test_broker_is_paper_only_previews_and_caps_size(data, tmp_path):
+    from goldquant import broker
+    assert broker.PAPER_URL == "https://paper-api.alpaca.markets"
+    d = data.frame.copy()
+    d["close"] = np.linspace(100, 200, len(d))            # steady uptrend: rule is on
+    day, sent = d.index[-1].date(), []
+
+    def fake(held=None, open_orders=()):
+        def api(method, path, body=None):
+            if method == "POST":
+                sent.append(body)
+                return {"status": "accepted"}
+            if "account" in path:
+                return {"status": "ACTIVE", "equity": "100000", "cash": "100000"}
+            if "orders" in path:
+                return list(open_orders)
+            return {"qty": str(held), "market_value": "0"} if held else None
+        return api
+
+    assert "PREVIEW: BUY 50" in broker.trade(d, False, day, tmp_path, fake()) and not sent
+    assert "SENT" in broker.trade(d, True, day, tmp_path, fake())
+    assert sent[0]["side"] == "buy" and int(sent[0]["qty"]) * 200 <= 10_000
+    assert "waiting" in broker.trade(d, True, day, tmp_path, fake(open_orders=[{}]))
+    assert "STALE" in broker.trade(d, True, date(2030, 1, 1), tmp_path, fake())
+    d["close"] = np.linspace(200, 100, len(d))            # downtrend: sell only what is held
+    broker.trade(d, True, day, tmp_path, fake(held=30))
+    assert sent[-1]["side"] == "sell" and sent[-1]["qty"] == "30" and len(sent) == 2

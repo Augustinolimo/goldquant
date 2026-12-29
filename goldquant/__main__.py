@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from .analytics.features import build_features
+from . import broker
 from .backtest.engine import run_backtest
 from .config import load_config
 from .data.providers import make_provider
@@ -44,11 +45,12 @@ def run_strategies(cfg, demo: bool) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(prog="goldquant", description="Research and paper signals only.")
     ap.add_argument("command", choices=["signal", "backtest", "export-sample", "close",
-                                        "reset-kill", "run", "skill", "strategies"])
+                                        "reset-kill", "run", "skill", "strategies",
+                                        "broker-status", "broker-trade"])
     ap.add_argument("--record", action="store_true", help="signal: book an approved PAPER trade")
     ap.add_argument("--index", type=int, help="close: paper position number (0 = first)")
     ap.add_argument("--pnl", type=float, help="close: realised dollar P&L after costs")
-    ap.add_argument("--confirm", default="", help="reset-kill: confirmation phrase")
+    ap.add_argument("--confirm", default="", help="reset-kill: phrase; broker-trade: yes")
     ap.add_argument("--config", default=None)
     ap.add_argument("--out", default="output")
     ap.add_argument("--replay", type=int, help="run: step through the last N days (demo)")
@@ -71,6 +73,17 @@ def main() -> None:
             risk.mark(date.today(), risk.equity + args.pnl)
         risk.save(state)
         print(f"equity {risk.equity:.2f}  open {len(risk.positions)}  killed {risk.killed}")
+        return
+
+    if args.command == "broker-status":
+        print(broker.status())
+        return
+    if args.command == "broker-trade":
+        path = Path("real_data/long.csv")
+        if not path.exists():
+            raise SystemExit("run first: python -m scripts.fetch_long")
+        d = pd.read_csv(path, parse_dates=["date"]).set_index("date")
+        print(broker.trade(d, args.confirm == "yes", date.today(), out))
         return
 
     if args.command == "strategies":
