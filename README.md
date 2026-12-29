@@ -168,3 +168,8 @@ not a calibrated or Bayesian posterior.
 
 In Kenya, check that any broker you use is properly licensed and that you may trade the
 product there.
+
+## MetaTrader 5 (Strategy Tester and demo)
+`mt5/GoldTrendVolTarget.mq5` is the `trend_voltarget` rule as an Expert Advisor for a gold
+(XAUUSD) chart. It refuses real accounts. Not yet compiled or tested in MetaTrader.
+Results differ from the Python backtest (broker prices, spread, overnight swap, trade timing).
