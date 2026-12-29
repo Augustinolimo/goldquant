@@ -173,3 +173,6 @@ product there.
 `mt5/GoldTrendVolTarget.mq5` is the `trend_voltarget` rule as an Expert Advisor for a gold
 (XAUUSD) chart. It refuses real accounts. Not yet compiled or tested in MetaTrader.
 Results differ from the Python backtest (broker prices, spread, overnight swap, trade timing).
+
+`mt5/GoldCBDR.mq5` is an intraday Central Bank Dealers Range sweep-and-return idea (M15, gold).
+Demo or Strategy Tester only. Not compiled, tested or proven. No options Greeks or COT data.
