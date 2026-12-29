@@ -35,8 +35,18 @@ use `run_daily.ps1` (it can be added to Task Scheduler). State is in
 `output/paper_state.json`, closed trades in `output/paper_trades.csv`. Fills and values are
 modelled, not real quotes. `config/demo.yaml` disables the value check and tends to lose.
 
-The downloader has not been tested against the live Yahoo and FRED services. It does not
+The downloader depends on the Yahoo and FRED services, which can change. It does not
 provide term structure or open interest, so those features stay inactive.
+
+## Are the forecasts any good?
+
+```
+python -m goldquant skill --config config/demo.yaml    # fake data, tests the code
+python -m goldquant skill --config config/real.yaml    # downloaded data
+```
+Compares direction forecasts with the past share of up moves, and volatility forecasts with
+bias-corrected implied volatility, walk-forward on non-overlapping windows. "BEATS baseline"
+needs t >= 2. Re-running after many model changes will eventually pass by luck.
 
 ## Usage
 

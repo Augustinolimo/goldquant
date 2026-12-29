@@ -172,3 +172,12 @@ def test_fetch_builder_produces_valid_frame(data):
     df = build(d[["open", "high", "low", "close", "volume"]], close(d.atm_iv * 100),
                close(d.dxy), close(d.vix), d.real_yield, date(2026, 12, 29))
     assert len(validate_frame(df)) == len(d)
+
+
+def test_skill_check_uses_only_past_data(data):
+    from goldquant.skill import forecast_table, judge, report
+    short = forecast_table(MarketData(data.frame.iloc[:850], synthetic=True), CFG, train_min=400)
+    full = forecast_table(data, CFG, train_min=400)
+    cols = ["p_up", "base_rate", "model_vol", "iv_vol"]
+    pd.testing.assert_frame_equal(short[cols], full.loc[short.index, cols])
+    assert "DIRECTION" in report(judge(full))

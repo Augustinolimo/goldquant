@@ -14,12 +14,13 @@ from .intelligence.causal import granger_p
 from .paper import PaperTrader, replay
 from .pipeline import format_signal, run_research
 from .risk.manager import RiskManager
+from .skill import forecast_table, judge, report
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(prog="goldquant", description="Research and paper signals only.")
     ap.add_argument("command", choices=["signal", "backtest", "export-sample", "close",
-                                        "reset-kill", "run"])
+                                        "reset-kill", "run", "skill"])
     ap.add_argument("--record", action="store_true", help="signal: book an approved PAPER trade")
     ap.add_argument("--index", type=int, help="close: paper position number (0 = first)")
     ap.add_argument("--pnl", type=float, help="close: realised dollar P&L after costs")
@@ -48,6 +49,14 @@ def main() -> None:
         return
 
     data = make_provider(cfg.data).load()
+
+    if args.command == "skill":
+        if data.synthetic:
+            print("*** SYNTHETIC DATA: tests the code only ***")
+        table = forecast_table(data, cfg)
+        table.to_csv(out / "forecasts.csv")
+        print(report(judge(table)))
+        return
 
     if args.command == "run":
         if data.synthetic:
