@@ -8,6 +8,7 @@
 #include <Trade/Trade.mqh>
 
 input double InpRiskPct      = 1.0;   // Planned loss per trade, % of equity (max 2)
+input double InpFixedLot     = 0.0;   // 0 = size by risk %. 0.01 = always 0.01 lot
 input double InpDailyLossPct = 2.0;   // Stop for the day after this loss, %
 input double InpRewardRisk   = 2.0;   // Target = this many times the stop distance
 input double InpSweepSD      = 1.0;   // Price must reach this many range-widths outside
@@ -35,7 +36,7 @@ int OnInit()
       return INIT_FAILED;
      }
    if(InpRiskPct <= 0 || InpRiskPct > 2 || InpDailyLossPct <= 0 || InpRewardRisk <= 0 ||
-      InpSweepSD <= 0)
+      InpSweepSD <= 0 || InpFixedLot < 0 || InpFixedLot > 0.01)
       return INIT_PARAMETERS_INCORRECT;
    hAtrDay = iATR(_Symbol, PERIOD_D1, 14);
    hAtrBar = iATR(_Symbol, PERIOD_M15, 14);
@@ -198,6 +199,8 @@ void OnTick()
    double margin = 0, freeMargin = AccountInfoDouble(ACCOUNT_MARGIN_FREE);
    if(!OrderCalcMargin(type, _Symbol, 1.0, entry, margin))
       return;
+   if(InpFixedLot > 0)
+      lots = InpFixedLot;           // ignores the risk %, the stop still applies
    if(margin > 0)
       lots = MathMin(lots, 0.5 * freeMargin / margin);   // never use over half of free margin
    lots = NormalizeDouble(MathFloor(MathMin(lots, maxLot) / step + 1e-8) * step, 8);
@@ -206,6 +209,8 @@ void OnTick()
       Print("Setup found, but the account is too small for the minimum lot at this risk.");
       return;
      }
+   PrintFormat("Planned loss at stop: %.2f (%.1f%% of equity)",
+               -oneLot * lots, -oneLot * lots / equity * 100.0);
    bool sent = buy ? trade.Buy(lots, _Symbol, 0, stop, target, "CBDR")
                    : trade.Sell(lots, _Symbol, 0, stop, target, "CBDR");
    PrintFormat("%s %.2f lots  stop %.2f  target %.2f  range %.2f-%.2f  %s",
